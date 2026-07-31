@@ -3,7 +3,7 @@
 bl_info = {
     "name": "UV Gate Inspector",
     "author": "posi_posi8",
-    "version": (0, 1, 0),
+    "version": (0, 2, 0),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > UV Gates",
     "description": "Score UVs: distortion, overlap, texel density, seams, fill rate",
@@ -57,9 +57,10 @@ class UVGATE_OT_inspect(bpy.types.Operator):
         scn.uvgate_object = obj.name
         scn.uvgate_raw_json = json.dumps(
             {"object": obj.name, "metrics": m, **res}, ensure_ascii=False)
+        scn.uvgate_caps = ", ".join(res.get("caps", []))
         item = scn.uvgate_results.add()
-        item.label = "Islands / flipped faces"
-        item.value_str = f"{m['islands']} / {m['flipped_faces']}"
+        item.label = "Islands / shells / flipped"
+        item.value_str = f"{m['islands']} / {m['shells']} / {m['flipped_faces']}"
         item.status = "INFO"
         return {"FINISHED"}
 
@@ -101,6 +102,8 @@ class UVGATE_PT_panel(bpy.types.Panel):
             row.scale_y = 1.4
             row.label(text=f"Score {scn.uvgate_score}/100",
                       icon="CHECKMARK" if scn.uvgate_score >= 80 else "ERROR")
+            if scn.uvgate_caps:
+                col.label(text=f"Capped by: {scn.uvgate_caps}", icon="CANCEL")
             box = col.box()
             for item in scn.uvgate_results:
                 row = box.row(align=True)
@@ -121,6 +124,7 @@ def register():
     bpy.types.Scene.uvgate_score = IntProperty(default=0, min=0, max=100)
     bpy.types.Scene.uvgate_object = StringProperty(default="")
     bpy.types.Scene.uvgate_raw_json = StringProperty(default="")
+    bpy.types.Scene.uvgate_caps = StringProperty(default="")
 
 
 def unregister():
@@ -130,3 +134,4 @@ def unregister():
     del bpy.types.Scene.uvgate_score
     del bpy.types.Scene.uvgate_object
     del bpy.types.Scene.uvgate_raw_json
+    del bpy.types.Scene.uvgate_caps

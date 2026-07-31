@@ -10,15 +10,35 @@ RES = 1024          # rasterization resolution for overlap / fill
 TEX = 1024          # reference texture size for texel density (px)
 UV_EPS = 1e-5
 
-# Gate definitions: (key, label, unit, pass_limit, warn_limit, direction)
-# direction 'le' = lower is better, 'ge' = higher is better.
-GATE_DEFS = [
-    ("angle_dist_deg",   "Distortion (angle)", "deg",  4.0,  10.0, "le"),
-    ("area_dist_log2",   "Distortion (area)",  "log2", 0.15, 0.50, "le"),
-    ("overlap_pct",      "Overlap",            "%",    0.10, 1.00, "le"),
-    ("texel_cv",         "Texel density CV",   "",     0.15, 0.35, "le"),
-    ("seam_visible_pct", "Visible seams",      "%",    30.0, 60.0, "le"),
-    ("fill_pct",         "UV space fill",      "%",    60.0, 40.0, "ge"),
+# Quality curves: (key, label, unit, ideal, zero, direction, weight)
+# Each metric maps to a continuous quality q in [0,1]: q=1 at/beyond `ideal`,
+# q=0 at/beyond `zero`, linear in between. The score is the weighted sum.
+# Continuous curves mean there is no threshold to game by 0.01.
+QUALITY_DEFS = [
+    ("angle_dist_deg",   "Distortion (angle)", "deg",  2.0,  25.0,  "le", 0.16),
+    ("area_dist_log2",   "Distortion (area)",  "log2", 0.05, 1.2,   "le", 0.16),
+    ("overlap_pct",      "Overlap",            "%",    0.05, 8.0,   "le", 0.16),
+    ("texel_cv",         "Texel density CV",   "",     0.08, 0.8,   "le", 0.09),
+    ("seam_visible_pct", "Visible seams",      "%",    20.0, 110.0, "le", 0.07),
+    ("fill_pct",         "UV space fill",      "%",    60.0, 20.0,  "ge", 0.12),
+    ("frag_ratio",       "Fragmentation",      "",     0.2,  2.5,   "le", 0.16),
+    ("flipped_pct",      "Flipped faces",      "%",    0.1,  3.0,   "le", 0.08),
+]
+
+# Fatal-defect caps: a defect that breaks a whole workflow must drag the score
+# decisively, the way a reviewer rejects an otherwise pretty layout. Applied
+# after the weighted sum; every triggered cap is reported.
+CAPS = [
+    ("overlap_pct",    ">", 15.0, 15, "overlap"),
+    ("overlap_pct",    ">", 2.0,  40, "overlap"),
+    ("flipped_pct",    ">", 1.0,  40, "flipped faces"),
+    ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
+    ("area_dist_log2", ">", 2.5,  25, "area distortion"),
+    ("area_dist_log2", ">", 0.5,  65, "area distortion"),
+    ("frag_ratio",     ">", 3.0,  40, "fragmentation"),
+    ("frag_ratio",     ">", 2.0,  55, "fragmentation"),
+    ("fill_pct",       "<", 25.0, 70, "poor fill"),
+    ("uv_outside_pct", ">", 10.0, 40, "UVs outside 0-1"),
 ]
 
 
@@ -84,6 +104,25 @@ def measure(me):
                 union(lf[0].index, lf[1].index)
             else:
                 seam_edges.append(e)
+
+    # shells: mesh-connectivity components, ignoring UVs. An object made of N
+    # separate parts cannot have fewer than N islands, so fragmentation is
+    # measured as islands in excess of shells.
+    sh_parent = list(range(nf))
+
+    def sh_find(x):
+        while sh_parent[x] != x:
+            sh_parent[x] = sh_parent[sh_parent[x]]
+            x = sh_parent[x]
+        return x
+
+    for e in bm.edges:
+        lf = e.link_faces
+        for g in lf[1:]:
+            ra, rb = sh_find(lf[0].index), sh_find(g.index)
+            if ra != rb:
+                sh_parent[rb] = ra
+    shells = len({sh_find(i) for i in range(nf)})
 
     # ---- per-face areas and distortion ----
     a3 = np.zeros(nf)
@@ -189,6 +228,37 @@ def measure(me):
     acc = np.zeros((RES, RES), dtype=np.uint16)
     uv_min = tris.min(axis=(0, 1)) if len(tris) else np.zeros(2)
     uv_max = tris.max(axis=(0, 1)) if len(tris) else np.zeros(2)
+
+    def _clip_half(poly, axis, sign, val):
+        out = []
+        n = len(poly)
+        for i in range(n):
+            a, b = poly[i], poly[(i + 1) % n]
+            ia = sign * (a[axis] - val) <= 0
+            ib = sign * (b[axis] - val) <= 0
+            if ia:
+                out.append(a)
+            if ia != ib:
+                t = (val - a[axis]) / (b[axis] - a[axis])
+                out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        return out
+
+    def _poly_area(poly):
+        s = 0.0
+        n = len(poly)
+        for i in range(n):
+            j = (i + 1) % n
+            s += poly[i][0] * poly[j][1] - poly[j][0] * poly[i][1]
+        return abs(s) / 2.0
+
+    outside_area = 0.0
+    for t in tris:
+        if t.min() < 0.0 or t.max() > 1.0:
+            poly = [tuple(p) for p in t]
+            for axis, sign, val in ((0, -1, 0.0), (0, 1, 1.0), (1, -1, 0.0), (1, 1, 1.0)):
+                if poly:
+                    poly = _clip_half(poly, axis, sign, val)
+            outside_area += _poly_area([tuple(p) for p in t]) - (_poly_area(poly) if poly else 0.0)
     for t in tris:
         x0 = max(int(np.floor(t[:, 0].min() * RES)), 0)
         x1 = min(int(np.ceil(t[:, 0].max() * RES)), RES)
@@ -216,7 +286,11 @@ def measure(me):
     return {
         "faces": nf,
         "islands": len(islands),
+        "shells": shells,
         "flipped_faces": flipped,
+        "flipped_pct": round(flipped / nf * 100.0, 3),
+        "frag_ratio": round(max(0, len(islands) - shells) / math.sqrt(nf), 3),
+        "uv_outside_pct": round(outside_area / totuv * 100.0, 2) if totuv else 0.0,
         "angle_dist_deg": round(angle_dist_deg, 3),
         "area_dist_log2": round(area_dist_mean, 4),
         "overlap_pct": round(overlap_pct, 3),
@@ -230,17 +304,27 @@ def measure(me):
 
 
 def evaluate(m):
-    """Raw metrics -> gate verdict list and an aggregate 0-100 score."""
+    """Raw metrics -> per-gate qualities, fatal-defect caps, and a 0-100 score."""
     if "error" in m:
-        return {"error": m["error"], "gates": [], "score": 0}
+        return {"error": m["error"], "gates": [], "caps": [], "score": 0}
     gates = []
-    score = 0.0
-    for key, label, unit, p, wl, direction in GATE_DEFS:
+    total = 0.0
+    for key, label, unit, ideal, zero, direction, weight in QUALITY_DEFS:
         v = m[key]
         if direction == "le":
-            status = "PASS" if v <= p else ("WARN" if v <= wl else "FAIL")
+            q = 1.0 if v <= ideal else (0.0 if v >= zero else (zero - v) / (zero - ideal))
         else:
-            status = "PASS" if v >= p else ("WARN" if v >= wl else "FAIL")
-        score += {"PASS": 1.0, "WARN": 0.5, "FAIL": 0.0}[status]
-        gates.append({"key": key, "label": label, "value": v, "unit": unit, "status": status})
-    return {"gates": gates, "score": round(score / len(GATE_DEFS) * 100)}
+            q = 1.0 if v >= ideal else (0.0 if v <= zero else (v - zero) / (ideal - zero))
+        total += weight * q
+        status = "PASS" if q >= 0.75 else ("WARN" if q >= 0.4 else "FAIL")
+        gates.append({"key": key, "label": label, "value": v, "unit": unit,
+                      "status": status, "q": round(q, 3)})
+    score = total * 100.0
+    caps = []
+    for key, op, th, cap, label in CAPS:
+        hit = m[key] > th if op == ">" else m[key] < th
+        if hit and score > cap:
+            score = cap
+            if label not in caps:
+                caps.append(label)
+    return {"gates": gates, "caps": caps, "score": round(score)}
