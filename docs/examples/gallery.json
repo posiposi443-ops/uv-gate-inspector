@@ -1,0 +1,614 @@
+[
+ {
+  "case": "cube_default",
+  "lesson": "Blender's default cube UV: clean cross layout, decent baseline.",
+  "score": 83,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 0.0,
+    "unit": "deg",
+    "status": "PASS"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 0.0,
+    "unit": "log2",
+    "status": "PASS"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 37.4,
+    "unit": "%",
+    "status": "FAIL"
+   }
+  ],
+  "metrics": {
+   "faces": 6,
+   "islands": 1,
+   "flipped_faces": 0,
+   "angle_dist_deg": 0.0,
+   "area_dist_log2": 0.0,
+   "overlap_pct": 0.0,
+   "texel_density_px_per_unit": 128.0,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 0.0,
+   "seam_len_pct": 58.33,
+   "fill_pct": 37.4,
+   "uv_bounds": [
+    0.125,
+    0.0,
+    0.875,
+    1.0
+   ]
+  }
+ },
+ {
+  "case": "cylinder_seamed",
+  "lesson": "Textbook cylinder: cap seams + one vertical cut. Near-perfect.",
+  "score": 92,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 0.0,
+    "unit": "deg",
+    "status": "PASS"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 0.0,
+    "unit": "log2",
+    "status": "PASS"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 13.7,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 47.6,
+    "unit": "%",
+    "status": "WARN"
+   }
+  ],
+  "metrics": {
+   "faces": 34,
+   "islands": 3,
+   "flipped_faces": 0,
+   "angle_dist_deg": 0.0,
+   "area_dist_log2": 0.0,
+   "overlap_pct": 0.0,
+   "texel_density_px_per_unit": 163.0,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 13.7,
+   "seam_len_pct": 19.0,
+   "fill_pct": 47.6,
+   "uv_bounds": [
+    0.001,
+    0.001,
+    0.637,
+    0.999
+   ]
+  }
+ },
+ {
+  "case": "cylinder_no_seam",
+  "lesson": "Same cylinder, no seams at all: the unwrap collapses onto itself.",
+  "score": 83,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 0.0,
+    "unit": "deg",
+    "status": "PASS"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 0.0,
+    "unit": "log2",
+    "status": "PASS"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 83.6,
+    "unit": "%",
+    "status": "FAIL"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 71.4,
+    "unit": "%",
+    "status": "PASS"
+   }
+  ],
+  "metrics": {
+   "faces": 34,
+   "islands": 34,
+   "flipped_faces": 2,
+   "angle_dist_deg": 0.0,
+   "area_dist_log2": 0.0,
+   "overlap_pct": 0.0,
+   "texel_density_px_per_unit": 199.6,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 83.6,
+   "seam_len_pct": 100.0,
+   "fill_pct": 71.4,
+   "uv_bounds": [
+    0.003,
+    0.003,
+    0.998,
+    0.998
+   ]
+  }
+ },
+ {
+  "case": "sphere_seamed",
+  "lesson": "Sphere with a single meridian seam: poles pay the price in area.",
+  "score": 50,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 5.627,
+    "unit": "deg",
+    "status": "WARN"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 1.8634,
+    "unit": "log2",
+    "status": "FAIL"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 100.0,
+    "unit": "%",
+    "status": "FAIL"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 51.6,
+    "unit": "%",
+    "status": "WARN"
+   }
+  ],
+  "metrics": {
+   "faces": 512,
+   "islands": 1,
+   "flipped_faces": 0,
+   "angle_dist_deg": 5.627,
+   "area_dist_log2": 1.8634,
+   "overlap_pct": 0.0,
+   "texel_density_px_per_unit": 208.3,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 100.0,
+   "seam_len_pct": 1.67,
+   "fill_pct": 51.6,
+   "uv_bounds": [
+    0.0,
+    0.0,
+    0.648,
+    1.0
+   ]
+  }
+ },
+ {
+  "case": "sphere_smart",
+  "lesson": "Sphere via Smart UV Project: low distortion, but shattered islands.",
+  "score": 58,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 6.59,
+    "unit": "deg",
+    "status": "WARN"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 0.1624,
+    "unit": "log2",
+    "status": "WARN"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 100.0,
+    "unit": "%",
+    "status": "FAIL"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 52.1,
+    "unit": "%",
+    "status": "WARN"
+   }
+  ],
+  "metrics": {
+   "faces": 512,
+   "islands": 6,
+   "flipped_faces": 0,
+   "angle_dist_deg": 6.59,
+   "area_dist_log2": 0.1624,
+   "overlap_pct": 0.0,
+   "texel_density_px_per_unit": 209.3,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 100.0,
+   "seam_len_pct": 11.0,
+   "fill_pct": 52.1,
+   "uv_bounds": [
+    0.001,
+    0.001,
+    0.999,
+    0.703
+   ]
+  }
+ },
+ {
+  "case": "suzanne_smart",
+  "lesson": "Organic shape via Smart UV: the one-click result on a real head.",
+  "score": 75,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 7.262,
+    "unit": "deg",
+    "status": "WARN"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 0.1427,
+    "unit": "log2",
+    "status": "PASS"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.107,
+    "unit": "%",
+    "status": "WARN"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0081,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 33.3,
+    "unit": "%",
+    "status": "WARN"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 61.1,
+    "unit": "%",
+    "status": "PASS"
+   }
+  ],
+  "metrics": {
+   "faces": 500,
+   "islands": 100,
+   "flipped_faces": 0,
+   "angle_dist_deg": 7.262,
+   "area_dist_log2": 0.1427,
+   "overlap_pct": 0.107,
+   "texel_density_px_per_unit": 228.3,
+   "texel_cv": 0.0081,
+   "seam_visible_pct": 33.3,
+   "seam_len_pct": 45.87,
+   "fill_pct": 61.1,
+   "uv_bounds": [
+    0.004,
+    0.004,
+    0.986,
+    0.996
+   ]
+  }
+ },
+ {
+  "case": "scaled_after_unwrap",
+  "lesson": "Cube stretched AFTER unwrapping: silent area distortion. Very common.",
+  "score": 67,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 0.0,
+    "unit": "deg",
+    "status": "PASS"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 1.1711,
+    "unit": "log2",
+    "status": "FAIL"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 37.4,
+    "unit": "%",
+    "status": "FAIL"
+   }
+  ],
+  "metrics": {
+   "faces": 6,
+   "islands": 1,
+   "flipped_faces": 0,
+   "angle_dist_deg": 0.0,
+   "area_dist_log2": 1.1711,
+   "overlap_pct": 0.0,
+   "texel_density_px_per_unit": 120.7,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 0.0,
+   "seam_len_pct": 81.67,
+   "fill_pct": 37.4,
+   "uv_bounds": [
+    0.125,
+    0.0,
+    0.875,
+    1.0
+   ]
+  }
+ },
+ {
+  "case": "mirrored_overlap",
+  "lesson": "Mirrored shells stacked on the same UVs: 100% overlap. Fine for tiling textures, fatal for baking.",
+  "score": 83,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 0.0,
+    "unit": "deg",
+    "status": "PASS"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 0.0,
+    "unit": "log2",
+    "status": "PASS"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 100.0,
+    "unit": "%",
+    "status": "FAIL"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 81.1,
+    "unit": "%",
+    "status": "PASS"
+   }
+  ],
+  "metrics": {
+   "faces": 2,
+   "islands": 2,
+   "flipped_faces": 0,
+   "angle_dist_deg": 0.0,
+   "area_dist_log2": 0.0,
+   "overlap_pct": 100.0,
+   "texel_density_px_per_unit": 971.5,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 0.0,
+   "seam_len_pct": 0.0,
+   "fill_pct": 81.1,
+   "uv_bounds": [
+    0.05,
+    0.05,
+    0.95,
+    0.95
+   ]
+  }
+ },
+ {
+  "case": "uv_outside",
+  "lesson": "UVs pushed outside the 0-1 tile: fill collapses, bounds tell you why.",
+  "score": 83,
+  "gates": [
+   {
+    "key": "angle_dist_deg",
+    "label": "Distortion (angle)",
+    "value": 0.0,
+    "unit": "deg",
+    "status": "PASS"
+   },
+   {
+    "key": "area_dist_log2",
+    "label": "Distortion (area)",
+    "value": 0.0,
+    "unit": "log2",
+    "status": "PASS"
+   },
+   {
+    "key": "overlap_pct",
+    "label": "Overlap",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "texel_cv",
+    "label": "Texel density CV",
+    "value": 0.0,
+    "unit": "",
+    "status": "PASS"
+   },
+   {
+    "key": "seam_visible_pct",
+    "label": "Visible seams",
+    "value": 0.0,
+    "unit": "%",
+    "status": "PASS"
+   },
+   {
+    "key": "fill_pct",
+    "label": "UV space fill",
+    "value": 16.0,
+    "unit": "%",
+    "status": "FAIL"
+   }
+  ],
+  "metrics": {
+   "faces": 6,
+   "islands": 1,
+   "flipped_faces": 0,
+   "angle_dist_deg": 0.0,
+   "area_dist_log2": 0.0,
+   "overlap_pct": 0.0,
+   "texel_density_px_per_unit": 128.0,
+   "texel_cv": 0.0,
+   "seam_visible_pct": 0.0,
+   "seam_len_pct": 58.33,
+   "fill_pct": 16.0,
+   "uv_bounds": [
+    0.525,
+    0.4,
+    1.275,
+    1.4
+   ]
+  }
+ }
+]

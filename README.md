@@ -22,6 +22,10 @@ can also run headless, so your UVs can be *tested* instead of *eyeballed*.
 
 Also reported: island count, flipped faces, mean texel density, UV bounds.
 
+**[See EXAMPLES.md](EXAMPLES.md)** for nine reproducible cases — good cylinders,
+shattered spheres, stacked mirrored UVs, meshes scaled after unwrapping — each
+with its checker render, UV layout, and the gates it trips.
+
 **Honest caveat:** the *visible seams* gate is a geometric proxy (creases and
 concave valleys count as hidden). It has no notion of viewpoint, so treat it as
 a hint. On organic meshes it can rank a shattered auto-unwrap above a clean
