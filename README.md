@@ -25,7 +25,7 @@ can also run headless, so your UVs can be *tested* instead of *eyeballed*.
 
 Each metric maps to a continuous 0–1 quality (no cliff to game by 0.01), the
 score is the weighted sum, and then **fatal defects cap the total**: overlap
-> 2% caps at 40 (> 15% at 15), flipped > 1% at 40, heavy distortion at 65/25,
+> 2% caps at 40 (> 15% at 15), stacked mirrored UVs > 5% at 40, heavy distortion at 65/25,
 fragmentation at 55/40, UVs outside 0–1 at 40 — the way a reviewer rejects an
 otherwise pretty layout. Every triggered cap is reported next to the score.
 The scoring was calibrated against 18 measured cases (three real production

@@ -3,7 +3,7 @@
 bl_info = {
     "name": "UV Gate Inspector",
     "author": "posi_posi8",
-    "version": (0, 3, 0),
+    "version": (0, 3, 1),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > UV Gates",
     "description": "Score UVs: distortion, overlap, texel density, seams, fill, fragmentation & flips — per workflow profile",

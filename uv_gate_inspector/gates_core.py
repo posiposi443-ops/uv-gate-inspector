@@ -43,7 +43,7 @@ PROFILES = {
         "caps": [
             ("overlap_pct",    ">", 15.0, 15, "overlap"),
             ("overlap_pct",    ">", 2.0,  40, "overlap"),
-            ("flipped_pct",    ">", 1.0,  40, "flipped faces"),
+            ("stacked_mirror_pct", ">", 5.0, 40, "stacked mirrored UVs"),
             ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
             ("area_dist_log2", ">", 2.5,  25, "area distortion"),
             ("area_dist_log2", ">", 0.5,  65, "area distortion"),
@@ -62,7 +62,7 @@ PROFILES = {
         "caps": [
             ("overlap_pct",    ">", 15.0, 15, "overlap"),
             ("overlap_pct",    ">", 2.0,  40, "overlap"),
-            ("flipped_pct",    ">", 1.0,  40, "flipped faces"),
+            ("stacked_mirror_pct", ">", 5.0, 40, "stacked mirrored UVs"),
             ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
             ("area_dist_log2", ">", 2.5,  25, "area distortion"),
             ("frag_ratio",     ">", 3.0,  40, "fragmentation"),
@@ -282,6 +282,12 @@ def measure(me):
         [[(l[uvl].uv.x, l[uvl].uv.y) for l in f.loops] for f in bm.faces if len(f.loops) == 3],
         dtype=np.float64,
     )
+    tri_sign = np.array([1.0 if ((t[1][0]-t[0][0])*(t[2][1]-t[0][1])
+                                 - (t[2][0]-t[0][0])*(t[1][1]-t[0][1])) > 0 else -1.0
+                         for t in tris]) if len(tris) else np.zeros(0)
+    tri_maj = 1.0 if (tri_sign > 0).sum() >= len(tri_sign) / 2 else -1.0
+    acc_maj = np.zeros((RES, RES), dtype=bool)
+    acc_min = np.zeros((RES, RES), dtype=bool)
     acc = np.zeros((RES, RES), dtype=np.uint16)
     uv_min = tris.min(axis=(0, 1)) if len(tris) else np.zeros(2)
     uv_max = tris.max(axis=(0, 1)) if len(tris) else np.zeros(2)
@@ -316,7 +322,7 @@ def measure(me):
                 if poly:
                     poly = _clip_half(poly, axis, sign, val)
             outside_area += _poly_area([tuple(p) for p in t]) - (_poly_area(poly) if poly else 0.0)
-    for t in tris:
+    for ti, t in enumerate(tris):
         x0 = max(int(np.floor(t[:, 0].min() * RES)), 0)
         x1 = min(int(np.ceil(t[:, 0].max() * RES)), RES)
         y0 = max(int(np.floor(t[:, 1].min() * RES)), 0)
@@ -334,10 +340,17 @@ def measure(me):
         w2 = ((t[1, 0] - t[0, 0]) * (gy - t[0, 1]) - (gx - t[0, 0]) * (t[1, 1] - t[0, 1])) / d
         inside = (w1 > 1e-9) & (w2 > 1e-9) & (w1 + w2 < 1 - 1e-9)
         acc[y0:y1, x0:x1][inside] += 1
+        (acc_maj if tri_sign[ti] == tri_maj else acc_min)[y0:y1, x0:x1][inside] = True
     covered = int((acc >= 1).sum())
     over = int((acc >= 2).sum())
     overlap_pct = over / covered * 100.0 if covered else 0.0
     fill_pct = covered / (RES * RES) * 100.0
+    # stacked mirror: share of the covered UV area where flipped and normal
+    # windings collide (mirror-stacking). Normalised by total coverage, not by
+    # the flipped area — a handful of stray flipped triangles inside the layout
+    # must not read as full-blown stacking. Flipped-but-unique UVs are benign;
+    # flipped-and-stacked breaks baking.
+    stacked_mirror_pct = ((acc_maj & acc_min).sum() / covered * 100.0) if covered else 0.0
 
     bm.free()
     return {
@@ -348,6 +361,7 @@ def measure(me):
         "flipped_pct": round(flipped / nf * 100.0, 3),
         "frag_ratio": round(max(0, len(islands) - shells) / math.sqrt(nf), 3),
         "uv_outside_pct": round(outside_area / totuv * 100.0, 2) if totuv else 0.0,
+        "stacked_mirror_pct": round(stacked_mirror_pct, 1),
         "angle_dist_deg": round(angle_dist_deg, 3),
         "area_dist_log2": round(area_dist_mean, 4),
         "overlap_pct": round(overlap_pct, 3),

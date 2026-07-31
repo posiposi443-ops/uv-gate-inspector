@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "uv_gate_inspector"
-version = "0.3.0"
+version = "0.3.1"
 name = "UV Gate Inspector"
 tagline = "Score UV maps against eight numeric quality gates with workflow profiles"
 maintainer = "posi_posi8"

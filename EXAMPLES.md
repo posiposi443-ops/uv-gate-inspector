@@ -30,7 +30,7 @@ Each case shows the checker render, the UV layout, the score, and which gates tr
 
 <img src="docs/examples/cylinder_no_seam_checker.png" width="320"> <img src="docs/examples/cylinder_no_seam_layout.png" width="320">
 
-- **Score capped by: flipped faces**
+- **Score capped by: fragmentation**
 - By profile: bake **40** / handpaint **40** / tiling **67** / lightmap **90**
 - FAIL: Visible seams, Fragmentation, Flipped faces / WARN: none
 - islands 34 (shells 1), angle 0.0°, area 0.0 log2, overlap 0.0%, texel CV 0.0, visible seams 83.6%, fill 71.4%, flipped 2, outside 0-1: 0.0%
