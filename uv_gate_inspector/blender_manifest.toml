@@ -1,0 +1,15 @@
+schema_version = "1.0.0"
+
+id = "uv_gate_inspector"
+version = "0.1.0"
+name = "UV Gate Inspector"
+tagline = "Score UV maps against six numeric quality gates"
+maintainer = "posi_posi8"
+type = "add-on"
+website = "https://github.com/posiposi443-ops/uv-gate-inspector"
+tags = ["UV", "Mesh"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Export inspection reports as JSON next to the .blend file"
