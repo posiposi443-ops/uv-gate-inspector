@@ -10,36 +10,93 @@ RES = 1024          # rasterization resolution for overlap / fill
 TEX = 1024          # reference texture size for texel density (px)
 UV_EPS = 1e-5
 
-# Quality curves: (key, label, unit, ideal, zero, direction, weight)
+# Metric curves: (key, label, unit, ideal, zero, direction)
 # Each metric maps to a continuous quality q in [0,1]: q=1 at/beyond `ideal`,
-# q=0 at/beyond `zero`, linear in between. The score is the weighted sum.
-# Continuous curves mean there is no threshold to game by 0.01.
-QUALITY_DEFS = [
-    ("angle_dist_deg",   "Distortion (angle)", "deg",  2.0,  25.0,  "le", 0.16),
-    ("area_dist_log2",   "Distortion (area)",  "log2", 0.05, 1.2,   "le", 0.16),
-    ("overlap_pct",      "Overlap",            "%",    0.05, 8.0,   "le", 0.16),
-    ("texel_cv",         "Texel density CV",   "",     0.08, 0.8,   "le", 0.09),
-    ("seam_visible_pct", "Visible seams",      "%",    20.0, 110.0, "le", 0.07),
-    ("fill_pct",         "UV space fill",      "%",    60.0, 20.0,  "ge", 0.12),
-    ("frag_ratio",       "Fragmentation",      "",     0.2,  2.5,   "le", 0.16),
-    ("flipped_pct",      "Flipped faces",      "%",    0.1,  3.0,   "le", 0.08),
+# q=0 at/beyond `zero`, linear in between. Continuous curves mean there is no
+# threshold to game by 0.01. Weights and fatal caps live in PROFILES below,
+# because what counts as a defect depends on what the UVs are for.
+METRIC_DEFS = [
+    ("angle_dist_deg",   "Distortion (angle)", "deg",  2.0,  25.0,  "le"),
+    ("area_dist_log2",   "Distortion (area)",  "log2", 0.05, 1.2,   "le"),
+    ("overlap_pct",      "Overlap",            "%",    0.05, 8.0,   "le"),
+    ("texel_cv",         "Texel density CV",   "",     0.08, 0.8,   "le"),
+    ("seam_visible_pct", "Visible seams",      "%",    20.0, 110.0, "le"),
+    ("fill_pct",         "UV space fill",      "%",    60.0, 20.0,  "ge"),
+    ("frag_ratio",       "Fragmentation",      "",     0.2,  2.5,   "le"),
+    ("flipped_pct",      "Flipped faces",      "%",    0.1,  3.0,   "le"),
 ]
 
-# Fatal-defect caps: a defect that breaks a whole workflow must drag the score
-# decisively, the way a reviewer rejects an otherwise pretty layout. Applied
-# after the weighted sum; every triggered cap is reported.
-CAPS = [
-    ("overlap_pct",    ">", 15.0, 15, "overlap"),
-    ("overlap_pct",    ">", 2.0,  40, "overlap"),
-    ("flipped_pct",    ">", 1.0,  40, "flipped faces"),
-    ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
-    ("area_dist_log2", ">", 2.5,  25, "area distortion"),
-    ("area_dist_log2", ">", 0.5,  65, "area distortion"),
-    ("frag_ratio",     ">", 3.0,  40, "fragmentation"),
-    ("frag_ratio",     ">", 2.0,  55, "fragmentation"),
-    ("fill_pct",       "<", 25.0, 70, "poor fill"),
-    ("uv_outside_pct", ">", 10.0, 40, "UVs outside 0-1"),
-]
+# Purpose profiles. The same layout can be correct for one workflow and fatal
+# for another: stacked mirrored UVs double texture resolution for a symmetric
+# character but break baking; tiling UVs live outside 0-1 by design; lightmap
+# UVs are legitimately atomized. A profile picks the weights (summing to 1 —
+# a metric absent here is measured and reported but not scored) and the caps:
+# fatal defects that clamp the score outright, the way a reviewer rejects a
+# layout. Every triggered cap is reported next to the score.
+PROFILES = {
+    # unique texturing + baking (default): everything matters, overlap is fatal
+    "bake": {
+        "weights": {"angle_dist_deg": 0.16, "area_dist_log2": 0.16,
+                    "overlap_pct": 0.16, "texel_cv": 0.09,
+                    "seam_visible_pct": 0.07, "fill_pct": 0.12,
+                    "frag_ratio": 0.16, "flipped_pct": 0.08},
+        "caps": [
+            ("overlap_pct",    ">", 15.0, 15, "overlap"),
+            ("overlap_pct",    ">", 2.0,  40, "overlap"),
+            ("flipped_pct",    ">", 1.0,  40, "flipped faces"),
+            ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
+            ("area_dist_log2", ">", 2.5,  25, "area distortion"),
+            ("area_dist_log2", ">", 0.5,  65, "area distortion"),
+            ("frag_ratio",     ">", 3.0,  40, "fragmentation"),
+            ("frag_ratio",     ">", 2.0,  55, "fragmentation"),
+            ("fill_pct",       "<", 25.0, 70, "poor fill"),
+            ("uv_outside_pct", ">", 10.0, 40, "UVs outside 0-1"),
+        ],
+    },
+    # hand painting: fragmentation and visible seams are the enemy
+    "handpaint": {
+        "weights": {"angle_dist_deg": 0.14, "area_dist_log2": 0.12,
+                    "overlap_pct": 0.14, "texel_cv": 0.08,
+                    "seam_visible_pct": 0.14, "fill_pct": 0.08,
+                    "frag_ratio": 0.22, "flipped_pct": 0.08},
+        "caps": [
+            ("overlap_pct",    ">", 15.0, 15, "overlap"),
+            ("overlap_pct",    ">", 2.0,  40, "overlap"),
+            ("flipped_pct",    ">", 1.0,  40, "flipped faces"),
+            ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
+            ("area_dist_log2", ">", 2.5,  25, "area distortion"),
+            ("frag_ratio",     ">", 3.0,  40, "fragmentation"),
+            ("frag_ratio",     ">", 2.0,  55, "fragmentation"),
+            ("uv_outside_pct", ">", 10.0, 40, "UVs outside 0-1"),
+        ],
+    },
+    # tiling materials: overlap, fill and out-of-tile UVs are non-issues
+    "tiling": {
+        "weights": {"angle_dist_deg": 0.22, "area_dist_log2": 0.22,
+                    "texel_cv": 0.18, "seam_visible_pct": 0.18,
+                    "frag_ratio": 0.12, "flipped_pct": 0.08},
+        "caps": [
+            ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
+            ("area_dist_log2", ">", 2.5,  25, "area distortion"),
+            ("area_dist_log2", ">", 0.5,  65, "area distortion"),
+        ],
+    },
+    # lightmap UVs: atomization is normal, overlap is strictly fatal
+    "lightmap": {
+        "weights": {"angle_dist_deg": 0.12, "area_dist_log2": 0.12,
+                    "overlap_pct": 0.30, "texel_cv": 0.16,
+                    "fill_pct": 0.20, "flipped_pct": 0.10},
+        "caps": [
+            ("overlap_pct",    ">", 5.0, 10, "overlap"),
+            ("overlap_pct",    ">", 0.5, 30, "overlap"),
+            ("uv_outside_pct", ">", 1.0, 30, "UVs outside 0-1"),
+            ("angle_dist_deg", ">", 30.0, 25, "angle distortion"),
+            ("area_dist_log2", ">", 2.5,  25, "area distortion"),
+        ],
+    },
+}
+
+DEFAULT_PROFILE = "bake"
 
 
 def _uv_continuous(e, uvl):
@@ -303,28 +360,40 @@ def measure(me):
     }
 
 
-def evaluate(m):
-    """Raw metrics -> per-gate qualities, fatal-defect caps, and a 0-100 score."""
+def evaluate(m, profile=DEFAULT_PROFILE):
+    """Raw metrics -> per-gate qualities, fatal-defect caps, and a 0-100 score.
+
+    `profile` picks the workflow the UVs are judged for ("bake", "handpaint",
+    "tiling", "lightmap"). Metrics outside the profile's weights are reported
+    with status OFF and do not affect the score.
+    """
     if "error" in m:
-        return {"error": m["error"], "gates": [], "caps": [], "score": 0}
+        return {"error": m["error"], "gates": [], "caps": [], "score": 0,
+                "profile": profile}
+    prof = PROFILES[profile]
+    weights = prof["weights"]
     gates = []
     total = 0.0
-    for key, label, unit, ideal, zero, direction, weight in QUALITY_DEFS:
+    for key, label, unit, ideal, zero, direction in METRIC_DEFS:
         v = m[key]
         if direction == "le":
             q = 1.0 if v <= ideal else (0.0 if v >= zero else (zero - v) / (zero - ideal))
         else:
             q = 1.0 if v >= ideal else (0.0 if v <= zero else (v - zero) / (ideal - zero))
-        total += weight * q
-        status = "PASS" if q >= 0.75 else ("WARN" if q >= 0.4 else "FAIL")
+        w = weights.get(key, 0.0)
+        total += w * q
+        if w == 0.0:
+            status = "OFF"
+        else:
+            status = "PASS" if q >= 0.75 else ("WARN" if q >= 0.4 else "FAIL")
         gates.append({"key": key, "label": label, "value": v, "unit": unit,
                       "status": status, "q": round(q, 3)})
     score = total * 100.0
     caps = []
-    for key, op, th, cap, label in CAPS:
+    for key, op, th, cap, label in prof["caps"]:
         hit = m[key] > th if op == ">" else m[key] < th
         if hit and score > cap:
             score = cap
             if label not in caps:
                 caps.append(label)
-    return {"gates": gates, "caps": caps, "score": round(score)}
+    return {"gates": gates, "caps": caps, "score": round(score), "profile": profile}

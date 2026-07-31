@@ -3,6 +3,13 @@
   "case": "cube_default",
   "lesson": "Blender's default cube UV: clean cross layout, decent baseline.",
   "score": 93,
+  "caps": [],
+  "profiles": {
+   "bake": 93,
+   "handpaint": 95,
+   "tiling": 100,
+   "lightmap": 89
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -97,6 +104,13 @@
   "case": "cylinder_seamed",
   "lesson": "Textbook cylinder: cap seams + one vertical cut. Near-perfect.",
   "score": 95,
+  "caps": [],
+  "profiles": {
+   "bake": 95,
+   "handpaint": 96,
+   "tiling": 99,
+   "lightmap": 94
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -191,6 +205,15 @@
   "case": "cylinder_no_seam",
   "lesson": "Same cylinder, no seams at all: the unwrap collapses onto itself.",
   "score": 40,
+  "caps": [
+   "flipped faces"
+  ],
+  "profiles": {
+   "bake": 40,
+   "handpaint": 40,
+   "tiling": 67,
+   "lightmap": 90
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -285,6 +308,15 @@
   "case": "sphere_seamed",
   "lesson": "Sphere with a single meridian seam: poles pay the price in area.",
   "score": 65,
+  "caps": [
+   "area distortion"
+  ],
+  "profiles": {
+   "bake": 65,
+   "handpaint": 72,
+   "tiling": 59,
+   "lightmap": 82
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -379,6 +411,13 @@
   "case": "sphere_smart",
   "lesson": "Sphere via Smart UV Project: low distortion, but shattered islands.",
   "score": 87,
+  "caps": [],
+  "profiles": {
+   "bake": 87,
+   "handpaint": 82,
+   "tiling": 77,
+   "lightmap": 92
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -473,6 +512,15 @@
   "case": "suzanne_smart",
   "lesson": "Organic shape via Smart UV: the one-click result on a real head.",
   "score": 40,
+  "caps": [
+   "fragmentation"
+  ],
+  "profiles": {
+   "bake": 40,
+   "handpaint": 40,
+   "tiling": 79,
+   "lightmap": 96
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -567,6 +615,15 @@
   "case": "scaled_after_unwrap",
   "lesson": "Cube stretched AFTER unwrapping: silent area distortion. Very common.",
   "score": 65,
+  "caps": [
+   "area distortion"
+  ],
+  "profiles": {
+   "bake": 65,
+   "handpaint": 84,
+   "tiling": 65,
+   "lightmap": 77
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -661,6 +718,15 @@
   "case": "mirrored_overlap",
   "lesson": "Mirrored shells stacked on the same UVs: 100% overlap. Fine for tiling textures, fatal for baking.",
   "score": 15,
+  "caps": [
+   "overlap"
+  ],
+  "profiles": {
+   "bake": 15,
+   "handpaint": 15,
+   "tiling": 100,
+   "lightmap": 10
+  },
   "gates": [
    {
     "key": "angle_dist_deg",
@@ -755,6 +821,16 @@
   "case": "uv_outside",
   "lesson": "UVs pushed outside the 0-1 tile: fill collapses, bounds tell you why.",
   "score": 40,
+  "caps": [
+   "poor fill",
+   "UVs outside 0-1"
+  ],
+  "profiles": {
+   "bake": 40,
+   "handpaint": 40,
+   "tiling": 100,
+   "lightmap": 30
+  },
   "gates": [
    {
     "key": "angle_dist_deg",

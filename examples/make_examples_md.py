@@ -37,10 +37,13 @@ for c in rows:
     fails = [g["label"] for g in c["gates"] if g["status"] == "FAIL"]
     warns = [g["label"] for g in c["gates"] if g["status"] == "WARN"]
     m = c["metrics"]
-    out += [f"## {NAME[n]} — score {c['score']}/100", ""]
+    p = c.get("profiles", {})
+    out += [f"## {NAME[n]} — score {c['score']}/100 (bake profile)", ""]
     out += [f'<img src="docs/examples/{n}_checker.png" width="320"> <img src="docs/examples/{n}_layout.png" width="320">', ""]
     if c.get("caps"):
         out += [f"- **Score capped by: {', '.join(c['caps'])}**"]
+    if p:
+        out += ["- By profile: " + " / ".join(f"{k} **{v}**" for k, v in p.items())]
     out += [f"- FAIL: {', '.join(fails) if fails else 'none'} / WARN: {', '.join(warns) if warns else 'none'}"]
     out += [f"- islands {m['islands']} (shells {m['shells']}), angle {m['angle_dist_deg']}°, "
             f"area {m['area_dist_log2']} log2, overlap {m['overlap_pct']}%, texel CV {m['texel_cv']}, "
@@ -57,6 +60,10 @@ out += [
     "caps the score at 40 no matter how pretty the packing is, the way a reviewer",
     "rejects a layout outright. Every triggered cap is reported. The per-gate list",
     "and the caps are the real output; the score is only a summary.", "",
+    "**The same layout scores differently per profile, on purpose.** Stacked",
+    "mirrored UVs are fatal for `bake` and fine for `tiling`; an atomized",
+    "layout is unpaintable for `handpaint` and normal for `lightmap`. Pick the",
+    "profile that matches what the UVs are for.", "",
 ]
 open(os.path.join(ROOT, "EXAMPLES.md"), "w").write("\n".join(out))
 print("EXAMPLES.md written,", len(rows), "cases")

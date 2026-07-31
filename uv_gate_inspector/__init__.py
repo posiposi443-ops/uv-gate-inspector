@@ -3,17 +3,18 @@
 bl_info = {
     "name": "UV Gate Inspector",
     "author": "posi_posi8",
-    "version": (0, 2, 0),
+    "version": (0, 3, 0),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > UV Gates",
-    "description": "Score UVs: distortion, overlap, texel density, seams, fill rate",
+    "description": "Score UVs: distortion, overlap, texel density, seams, fill, fragmentation & flips — per workflow profile",
     "category": "UV",
 }
 
 import json
 
 import bpy
-from bpy.props import CollectionProperty, IntProperty, StringProperty
+from bpy.props import (CollectionProperty, EnumProperty, IntProperty,
+                       StringProperty)
 
 from . import gates_core
 
@@ -40,7 +41,7 @@ class UVGATE_OT_inspect(bpy.types.Operator):
         if obj.mode != "OBJECT":
             bpy.ops.object.mode_set(mode="OBJECT")
         m = gates_core.measure(obj.data)
-        res = gates_core.evaluate(m)
+        res = gates_core.evaluate(m, profile=context.scene.uvgate_profile)
         scn = context.scene
         scn.uvgate_results.clear()
         if "error" in res:
@@ -82,7 +83,8 @@ class UVGATE_OT_export(bpy.types.Operator):
         return {"FINISHED"}
 
 
-_ICONS = {"PASS": "CHECKMARK", "WARN": "ERROR", "FAIL": "CANCEL", "INFO": "INFO"}
+_ICONS = {"PASS": "CHECKMARK", "WARN": "ERROR", "FAIL": "CANCEL",
+          "INFO": "INFO", "OFF": "RADIOBUT_OFF"}
 
 
 class UVGATE_PT_panel(bpy.types.Panel):
@@ -95,6 +97,7 @@ class UVGATE_PT_panel(bpy.types.Panel):
         layout = self.layout
         scn = context.scene
         col = layout.column()
+        col.prop(scn, "uvgate_profile", text="Profile")
         col.operator("uvgate.inspect", icon="VIEWZOOM")
         if scn.uvgate_object:
             col.label(text=f"Object: {scn.uvgate_object}")
@@ -107,6 +110,8 @@ class UVGATE_PT_panel(bpy.types.Panel):
             box = col.box()
             for item in scn.uvgate_results:
                 row = box.row(align=True)
+                if item.status == "OFF":
+                    row.enabled = False
                 row.label(text=item.label, icon=_ICONS.get(item.status, "DOT"))
                 row.label(text=item.value_str)
                 if item.status not in ("INFO",):
@@ -125,6 +130,14 @@ def register():
     bpy.types.Scene.uvgate_object = StringProperty(default="")
     bpy.types.Scene.uvgate_raw_json = StringProperty(default="")
     bpy.types.Scene.uvgate_caps = StringProperty(default="")
+    bpy.types.Scene.uvgate_profile = EnumProperty(
+        name="Profile",
+        description="Workflow the UVs are judged for",
+        items=[("bake", "Bake / unique texture", "Overlap and out-of-tile UVs are fatal"),
+               ("handpaint", "Hand painting", "Fragmentation and visible seams weigh most"),
+               ("tiling", "Tiling material", "Overlap, fill and out-of-tile UVs are fine"),
+               ("lightmap", "Lightmap", "Atomization is fine, overlap is strictly fatal")],
+        default="bake")
 
 
 def unregister():
@@ -135,3 +148,4 @@ def unregister():
     del bpy.types.Scene.uvgate_object
     del bpy.types.Scene.uvgate_raw_json
     del bpy.types.Scene.uvgate_caps
+    del bpy.types.Scene.uvgate_profile

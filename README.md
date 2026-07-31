@@ -1,8 +1,9 @@
 # UV Gate Inspector
 
-A small Blender add-on that scores UV maps against **six numeric quality gates** —
-like a linter for UVs. One click gives you PASS / WARN / FAIL per gate and an
-aggregate 0–100 score. No AI, no network, no dependencies beyond Blender itself.
+A small Blender add-on that scores UV maps against **eight numeric quality
+gates** — like a linter for UVs. One click gives you a per-gate verdict and an
+aggregate 0–100 score, judged for the workflow you pick (bake / hand painting /
+tiling / lightmap). No AI, no network, no dependencies beyond Blender itself.
 
 I built it because checking UVs by rotating a checker texture and squinting is
 tedious. The measuring instruments all exist (stretch overlays, texel density
@@ -32,6 +33,24 @@ subjects × three unwrap strategies, plus the gallery below) until the ranking
 matched human judgment on all of them.
 
 Also reported: island count, shell count, mean texel density, UV bounds.
+
+## Profiles
+
+UV quality is relative to what the UVs are for. Stacked mirrored UVs are a
+standard trick for symmetric game characters and fatal for baking; tiling
+architecture UVs live outside 0-1 by design; lightmap UVs are legitimately
+atomized. So the judge takes a profile:
+
+| Profile | Judged for | Key differences |
+|---|---|---|
+| `bake` (default) | unique texturing + baking | overlap, flips, out-of-tile UVs are fatal |
+| `handpaint` | manual texture painting | fragmentation and visible seams weigh most |
+| `tiling` | repeating materials | overlap, fill and out-of-tile UVs are ignored |
+| `lightmap` | lightmap UV1 | atomization is fine; overlap fatal above 0.5% |
+
+The same layout scores differently per profile, on purpose — a stacked-mirror
+layout is 15/100 for `bake` and 100/100 for `tiling`. Pick the profile in the
+panel dropdown, or pass it as the third argument to `examples/check_uv.py`.
 
 **[See EXAMPLES.md](EXAMPLES.md)** for nine reproducible cases — good cylinders,
 shattered spheres, stacked mirrored UVs, meshes scaled after unwrapping — each
@@ -69,8 +88,10 @@ Requires Blender 4.2+.
 UVの歪み(角度/面積)・重なり・テクセル密度ムラ・シーム可視性・充填率・
 断片化・反転面を8つの数値ゲートで採点するアドオンです。各指標は連続カーブで
 0〜1の品質値になり、加重合成後に致命傷(重なり>2%等)がスコアを頭打ちに
-します(かかったキャップは明示されます)。チェッカーテクスチャを貼って目視で
-回す作業を、ボタン一つの採点に置き換えます。ヘッドレス実行
+します(かかったキャップは明示されます)。UVの良し悪しは用途相対なので、
+採点プロファイル(bake/handpaint/tiling/lightmap)を選べます —
+ミラー重ねUVはbakeでは15点、tilingでは100点になります。チェッカーを貼って
+目視で回す作業を、ボタン一つの採点に置き換えます。ヘッドレス実行
 (`examples/check_uv.py`)にも対応し、FAILで非ゼロ終了コードを返すので
 CIに組み込めます。LLM・ネットワークは不要の純機械チェックです。
 シーム可視性ゲートのみ幾何近似(視点非依存)のため参考値です。

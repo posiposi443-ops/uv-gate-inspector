@@ -294,13 +294,15 @@ for name, build in CASES:
     obj, lesson = build()
     obj.name = "SUBJECT"
     m = gates_core.measure(obj.data)
-    r = gates_core.evaluate(m)
+    r = gates_core.evaluate(m)          # default profile ("bake")
+    profiles = {p: gates_core.evaluate(m, profile=p)["score"]
+                for p in gates_core.PROFILES}
     render_layout(obj, os.path.join(OUT, f"{name}_layout.png"))
     render_checker(obj, os.path.join(OUT, f"{name}_checker.png"))
     report.append({"case": name, "lesson": lesson, "score": r.get("score", 0),
+                   "caps": r.get("caps", []), "profiles": profiles,
                    "gates": r.get("gates", []), "metrics": m})
-    fails = [g["key"] for g in r.get("gates", []) if g["status"] == "FAIL"]
-    print(f"CASE {name}: score={r.get('score')} fails={fails}")
+    print(f"CASE {name}: bake={r.get('score')} profiles={profiles}")
 
 with open(os.path.join(OUT, "gallery.json"), "w", encoding="utf-8") as fh:
     json.dump(report, fh, ensure_ascii=False, indent=1)
