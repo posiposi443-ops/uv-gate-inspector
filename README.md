@@ -12,7 +12,7 @@ can also run headless, so your UVs can be *tested* instead of *eyeballed*.
 
 ## Gates
 
-| Gate | What it measures | Full quality | Zero quality | Weight |
+| Gate | What it measures | Full quality | Zero quality | Weight (bake) |
 |---|---|---|---|---|
 | Distortion (angle) | mean \|3D angle − UV angle\| per corner | ≤ 2° | ≥ 25° | 0.16 |
 | Distortion (area) | mean \|log2(UV share / 3D share)\| per face | ≤ 0.05 | ≥ 1.2 | 0.16 |
@@ -58,8 +58,8 @@ with its checker render, UV layout, and the gates it trips.
 
 **Honest caveat:** the *visible seams* gate is a geometric proxy (creases and
 concave valleys count as hidden). It has no notion of viewpoint, so treat it as
-a hint. On organic meshes it can rank a shattered auto-unwrap above a clean
-artist-style layout — the other five gates are the reliable ones.
+a hint. On organic meshes it can under-rate a clean artist-style layout —
+the other seven gates are the reliable ones.
 
 ## Use it three ways
 
